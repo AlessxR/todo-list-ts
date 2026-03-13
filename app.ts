@@ -1,24 +1,37 @@
+type ID = string | number;
+
+interface Todo {
+    userId: ID,
+    id: ID,
+    title: string,
+    completed: boolean,
+}
+
+interface User {
+    id: ID,
+    name: string,
+}
+
 // Vars
 const todoList = document.getElementById('todo-list');
 const userSelect = document.getElementById('user-todo');
 const form = document.querySelector('form');
 
-let todos = [];
-let users = [];
+let todos: Todo[] = [];
+let users: User[] = [];
 
 // Attach
 document.addEventListener('DOMContentLoaded', initApp); // После загрузки DOM-дерева запускаем приложение
 
 form.addEventListener('submit', handleSubmit);
 
-// Basic
-
-function getUserName(userId) {
+// BasicID
+function getUserName(userId: ID) {
     const user = users.find(u => u.id === userId);
     return user.name;
 }
 
-function printTodo({id, userId, title, completed}) {
+function printTodo({id, userId, title, completed}: Todo) {
     const li = document.createElement('li');
     li.className = 'todo-item';
     li.dataset.id = id;
@@ -41,7 +54,7 @@ function printTodo({id, userId, title, completed}) {
     todoList.prepend(li);
 }
 
-function createUserOption(user) {
+function createUserOption(user: User) {
     const option = document.createElement('option');
     option.value = user.id;
     option.innerText = user.name;
@@ -49,7 +62,7 @@ function createUserOption(user) {
     userSelect.append(option);
 }
 
-function removeTodo(todoId) {
+function removeTodo(todoId: ID) {
     todos = todos.filter(todo => todo.id !== todoId);
 
     const todo = todoList.querySelector(`[data-id="${todoId}"]`);
@@ -62,7 +75,7 @@ function removeTodo(todoId) {
     todo.remove();
 }
 
-function alertError(error) {
+function alertError(error: Error) {
     alert(error.message);
 }
 
@@ -121,7 +134,7 @@ async function getAllUsers() {
     }
 }
 
-async function createTodo(todo) {
+async function createTodo(todo: Todo) {
     try {
         const response = await fetch('https://jsonplaceholder.typicode.com/todos', {
             method: 'POST',
@@ -139,7 +152,7 @@ async function createTodo(todo) {
     }
 }
 
-async function toggleTodoComplete(todoId, completed) {
+async function toggleTodoComplete(todoId: ID, completed:) {
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${todoId}`, {
             method: 'PATCH',
@@ -163,7 +176,7 @@ async function toggleTodoComplete(todoId, completed) {
     }
 }
 
-async function toggleTodoRemove(todoId) {
+async function toggleTodoRemove(todoId: ID) {
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${todoId}`, {
             method: 'DELETE',
