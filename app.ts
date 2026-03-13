@@ -16,25 +16,24 @@ interface User {
 const todoList = document.getElementById('todo-list');
 const userSelect = document.getElementById('user-todo');
 const form = document.querySelector('form');
-
 let todos: Todo[] = [];
 let users: User[] = [];
 
 // Attach
 document.addEventListener('DOMContentLoaded', initApp); // После загрузки DOM-дерева запускаем приложение
 
-form.addEventListener('submit', handleSubmit);
+form?.addEventListener('submit', handleSubmit);
 
-// BasicID
+// Basic ID
 function getUserName(userId: ID) {
     const user = users.find(u => u.id === userId);
-    return user.name;
+    return user?.name;
 }
 
 function printTodo({id, userId, title, completed}: Todo) {
     const li = document.createElement('li');
     li.className = 'todo-item';
-    li.dataset.id = id;
+    li.dataset.id = String(id);
     li.innerHTML = `
         <span>${title} <i>by</i> <b>${getUserName(userId)}</b> </span>
     `;
@@ -51,28 +50,31 @@ function printTodo({id, userId, title, completed}: Todo) {
     li.prepend(status);
     li.append(close);
 
-    todoList.prepend(li);
+    todoList?.prepend(li);
 }
 
 function createUserOption(user: User) {
-    const option = document.createElement('option');
-    option.value = user.id;
-    option.innerText = user.name;
+    if (userSelect) {
+        const option = document.createElement('option');
+        option.value = String(user.id);
+        option.innerText = user.name;
 
-    userSelect.append(option);
+        userSelect.append(option);
+    }
 }
 
 function removeTodo(todoId: ID) {
-    todos = todos.filter(todo => todo.id !== todoId);
+    if (todoList) {
+        todos = todos.filter(todo => todo.id !== todoId);
 
-    const todo = todoList.querySelector(`[data-id="${todoId}"]`);
-    todo.querySelector('input')
-        .removeEventListener('change', handleTodoChange);
+        const todo = todoList?.querySelector(`[data-id="${todoId}"]`);
 
-    todo.querySelector('.close')
-        .removeEventListener('click', handleTodoRemove);
-
-    todo.remove();
+        if (todo) {
+            todo.querySelector('input')?.removeEventListener('change', handleTodoChange);
+            todo.querySelector('.close')?.removeEventListener('click', handleTodoRemove);
+            todo.remove();
+        }
+    }
 }
 
 function alertError(error: Error) {
@@ -89,25 +91,36 @@ function initApp() {
     });
 }
 
-function handleSubmit(event) {
+function handleSubmit(event: Event) {
     event.preventDefault();
 
-    createTodo({
-        userId: Number(form.user.value),
-        title: form.todo.value,
-        completed: false,
-    });
+    if (form) {
+        createTodo({
+            userId: Number(form.user.value),
+            title: form.todo.value,
+            completed: false,
+        });
+    }
 }
 
-function handleTodoChange() {
-    const todoId = this.parentElement.dataset.id;
-    const completed = this.checked;
-    toggleTodoComplete(todoId, completed);
+function handleTodoChange(this: HTMLInputElement) {
+    if (this.parentElement) {
+        const todoId = this.parentElement?.dataset.id;
+        const completed = this.checked;
+
+        if (todoId) {
+            toggleTodoComplete(todoId, completed);
+        }
+    }
 }
 
-function handleTodoRemove() {
-    const todoId = this.parentElement.dataset.id;
-    toggleTodoRemove(todoId);
+function handleTodoRemove(this: HTMLSpanElement) {
+    if (this.parentElement) {
+        const todoId = this.parentElement.dataset.id;
+        if (todoId) {
+            toggleTodoRemove(todoId);
+        }
+    }
 }
 
 
@@ -130,11 +143,13 @@ async function getAllUsers() {
 
         return data;
     } catch(e) {
-        alertError(e);
+        if (e instanceof Error) {
+            alertError(e);
+        }
     }
 }
 
-async function createTodo(todo: Todo) {
+async function createTodo(todo: Omit<Todo, 'id'>) {
     try {
         const response = await fetch('https://jsonplaceholder.typicode.com/todos', {
             method: 'POST',
@@ -148,11 +163,13 @@ async function createTodo(todo: Todo) {
 
         printTodo(newTodo);
     } catch(e) {
-        alertError(e);
+        if (e instanceof Error) {
+            alertError(e);
+        }
     }
 }
 
-async function toggleTodoComplete(todoId: ID, completed:) {
+async function toggleTodoComplete(todoId: ID, completed: boolean) {
     try {
         const response = await fetch(`https://jsonplaceholder.typicode.com/todos/${todoId}`, {
             method: 'PATCH',
@@ -172,7 +189,9 @@ async function toggleTodoComplete(todoId: ID, completed:) {
             // Error
         }
     } catch(e) {
-        alertError(e);
+        if (e instanceof Error) {
+            alertError(e);
+        }
     }
 }
 
@@ -193,6 +212,8 @@ async function toggleTodoRemove(todoId: ID) {
             removeTodo(todoId);
         }
     } catch(e) {
-        alertError(e);
+        if (e instanceof Error) {
+            alertError(e);
+        }
     }
 }
